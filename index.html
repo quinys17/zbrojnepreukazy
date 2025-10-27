@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polícia SR – Test odbornej spôsobilosti na zbrojný preukaz</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            color: #1a1a1a;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        header {
+            background: linear-gradient(90deg, #003366 0%, #004080 100%);
+            color: #fff;
+            text-align: center;
+            padding: 25px 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><path d="M0,10 Q25,0 50,10 T100,10" stroke="%23ffffff20" stroke-width="1" fill="none"/></svg>') repeat-x bottom;
+            opacity: 0.1;
+        }
+        .logo {
+            height: 90px;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 8px 0;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+        .test-header {
+            background: #004d99;
+            color: white;
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        .question {
+            padding: 22px;
+            border-bottom: 1px solid #e0e0e0;
+            transition: background 0.2s;
+        }
+        .question:hover {
+            background: #f8fbff;
+        }
+        .question:last-child {
+            border-bottom: none;
+        }
+        .q-num {
+            display: inline-block;
+            background: #003366;
+            color: white;
+            width: 36px;
+            height: 36px;
+            line-height: 36px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 0.95rem;
+        }
+        .q-text {
+            font-weight: 600;
+            margin-bottom: 14px;
+            color: #1a1a1a;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fdfdfd;
+        }
+        .option:hover {
+            border-color: #004d99;
+            background: #f0f7ff;
+        }
+        .option input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+            accent-color: #004d99;
+        }
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-weight: 500;
+        }
+        .submit-btn {
+            display: block;
+            width: 240px;
+            margin: 30px auto;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #006400 0%, #008000 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,100,0,0.3);
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,100,0,0.4);
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #003366;
+            color: #ccc;
+            font-size: 0.9rem;
+            margin-top: 40px;
+        }
+        .timer {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+        .candidate-info {
+            padding: 20px;
+            background: #f9f9f9;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .candidate-info label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #003366;
+        }
+        .candidate-info input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        @media (max-width: 600px) {
+            .container { margin: 15px; border-radius: 12px; }
+            h1 { font-size: 1.5rem; }
+            .q-num { width: 32px; height: 32px; line-height: 32px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/8/86/Slovakia_police_logo.svg" alt="Logo Policajného zboru SR" class="logo">
+        <h1>POLICAJNÝ ZBOR SLOVENSKEJ REPUBLIKY</h1>
+        <p class="subtitle">Odbor dokladov a evidencií, oddelenie zbrojných preukazov a licencií</p>
+        <div class="timer" id="timer">Čas: 00:00</div>
+    </header>
+
+    <div class="container">
+        <div class="test-header">
+            15 otázok podľa § 15 zákona č. 190/2003 Z. z. o strelných zbraniach a strelive
+        </div>
+
+        <form id="testForm">
+            <!-- === SAMOSTATNÁ FUNKCIA: PRIDAŤ MENO A PRIEZVISKO === -->
+            <!-- Stačí odkomentovať volanie funkcie nižšie v <script> -->
+            <div class="candidate-info" id="candidateNameSection" style="display: none;">
+                <label for="candidateName">Meno a priezvisko uchádzača:</label>
+                <input type="text" id="candidateName" name="candidateName" placeholder="Napíšte svoje meno a priezvisko" required>
+            </div>
+
+            <!-- Otázka 1 -->
+            <div class="question">
+                <span class="q-num">1</span>
+                <div class="q-text">Ktorý orgán vydáva zbrojný preukaz v Slovenskej republike?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q1" value="a" id="q1a" required><label for="q1a">Obecný úrad v mieste trvalého pobytu</label></div>
+                    <div class="option"><input type="radio" name="q1" value="b" id="q1b"><label for="q1b">Príslušný útvar Policajného zboru</label></div>
+                    <div class="option"><input type="radio" name="q1" value="c" id="q1c"><label for="q1c">Ministerstvo vnútra SR</label></div>
+                    <div class="option"><input type="radio" name="q1" value="d" id="q1d"><label for="q1d">Okresný úrad – odbor živnostenského podnikania</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 2 -->
+            <div class="question">
+                <span class="q-num">2</span>
+                <div class="q-text">Minimálny vek na vydanie zbrojného preukazu skupiny B (šport/poľovačka) je:</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q2" value="a" id="q2a"><label for="q2a">18 rokov</label></div>
+                    <div class="option"><input type="radio" name="q2" value="b" id="q2b"><label for="q2b">21 rokov</label></div>
+                    <div class="option"><input type="radio" name="q2" value="c" id="q2c"><label for="q2c">19 rokov</label></div>
+                    <div class="option"><input type="radio" name="q2" value="d" id="q2d"><label for="q2d">16 rokov s písomným súhlasom zákonného zástupcu</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 3 -->
+            <div class="question">
+                <span class="q-num">3</span>
+                <div class="q-text">Ktorá z nasledujúcich zbraní patrí do kategórie A (zakázané zbrane)?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q3" value="a" id="q3a"><label for="q3a">Guľová puška s centrálnym zápalom</label></div>
+                    <div class="option"><input type="radio" name="q3" value="b" id="q3b"><label for="q3b">Plne automatická zbraň (samopal)</label></div>
+                    <div class="option"><input type="radio" name="q3" value="c" id="q3c"><label for="q3c">Brokovnica s hladkým vývrtom</label></div>
+                    <div class="option"><input type="radio" name="q3" value="d" id="q3d"><label for="q3d">Pištoľ s perkusným zápalom</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 4 -->
+            <div class="question">
+                <span class="q-num">4</span>
+                <div class="q-text">Ako dlho je platný zbrojný preukaz?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q4" value="a" id="q4a"><label for="q4a">5 rokov</label></div>
+                    <div class="option"><input type="radio" name="q4" value="b" id="q4b"><label for="q4b">10 rokov</label></div>
+                    <div class="option"><input type="radio" name="q4" value="c" id="q4c"><label for="q4c">Doživotne</label></div>  
+                    <div class="option"><input type="radio" name="q4" value="d" id="q4d"><label for="q4d">1 rok</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 5 -->
+            <div class="question">
+                <span class="q-num">5</span>
+                <div class="q-text">Kde je povinné skladovať strelivo oddelene od zbrane?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q5" value="a" id="q5a"><label for="q5a">V trezore triedy I alebo vyššej</label></div>
+                    <div class="option"><input type="radio" name="q5" value="b" id="q5b"><label for="q5b">V uzamknutej skrinke, oddelene od zbrane</label></div>
+                    <div class="option"><input type="radio" name="q5" value="c" id="q5c"><label for="q5c">V zásuvke stola</label></div>
+                    <div class="option"><input type="radio" name="q5" value="d" id="q5d"><label for="q5d">V automobile</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 6 -->
+            <div class="question">
+                <span class="q-num">6</span>
+                <div class="q-text">Ktorá skupina zbrojného preukazu umožňuje nosenie zbrane na sebaobranu?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q6" value="a" id="q6a"><label for="q6a">Skupina A</label></div>
+                    <div class="option"><input type="radio" name="q6" value="b" id="q6b"><label for="q6b">Skupina B</label></div>
+                    <div class="option"><input type="radio" name="q6" value="c" id="q6c"><label for="q6c">Skupina D</label></div>
+                    <div class="option"><input type="radio" name="q6" value="d" id="q6d"><label for="q6d">Skupina E</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 7 -->
+            <div class="question">
+                <span class="q-num">7</span>
+                <div class="q-text">Kedy je možné použiť zbraň na sebaobranu?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q7" value="a" id="q7a"><label for="q7a">Kedykoľvek, ak sa cítite ohrození</label></div>
+                    <div class="option"><input type="radio" name="q7" value="b" id="q7b"><label for="q7b">Iba pri bezprostrednom útoku na život alebo zdravie</label></div>
+                    <div class="option"><input type="radio" name="q7" value="c" id="q7c"><label for="q7c">Pri krádeži majetku</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 8 -->
+            <div class="question">
+                <span class="q-num">8</span>
+                <div class="q-text">Čo znamená skratka „ZKP“?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q8" value="a" id="q8a"><label for="q8a">Zbrojný preukaz kategórie</label></div>
+                    <div class="option"><input type="radio" name="q8" value="b" id="q8b"><label for="q8b">Zákon o kontrole zbraní</label></div>
+                    <div class="option"><input type="radio" name="q8" value="c" id="q8c"><label for="q8c">Zbrojný preukaz</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 9 -->
+            <div class="question">
+                <span class="q-num">9</span>
+                <div class="q-text">Ktorý dokument je potrebný na prevoz zbrane do zahraničia?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q9" value="a" id="q9a"><label for="q9a">Európsky zbrojný preukaz</label></div>
+                    <div class="option"><input type="radio" name="q9" value="b" id="q9b"><label for="q9b">Občiansky preukaz</label></div>
+                    <div class="option"><input type="radio" name="q9" value="c" id="q9c"><label for="q9c">Vodičský preukaz</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 10 -->
+            <div class="question">
+                <span class="q-num">10</span>
+                <div class="q-text">Je povolené nosiť nabitú zbraň v automobile?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q10" value="a" id="q10a"><label for="q10a">Áno, ak je v puzdre</label></div>
+                    <div class="option"><input type="radio" name="q10" value="b" id="q10b"><label for="q10b">Nie, zbraň musí byť vybitá a oddelená od streliva</label></div>
+                    <div class="option"><input type="radio" name="q10" value="c" id="q10c"><label for="q10c">Áno, ak je skrytá</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 11 -->
+            <div class="question">
+                <span class="q-num">11</span>
+                <div class="q-text">Ktorá trieda trezora je minimálna pre skladovanie zbrane kategórie B?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q11" value="a" id="q11a"><label for="q11a">Trieda 0</label></div>
+                    <div class="option"><input type="radio" name="q11" value="b" id="q11b"><label for="q11b">Trieda I</label></div>
+                    <div class="option"><input type="radio" name="q11" value="c" id="q11c"><label for="q11c">Trieda II</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 12 -->
+            <div class="question">
+                <span class="q-num">12</span>
+                <div class="q-text">Kto môže vykonávať skúšku odbornej spôsobilosti?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q12" value="a" id="q12a"><label for="q12a">Ktorákoľvek strelnica</label></div>
+                    <div class="option"><input type="radio" name="q12" value="b" id="q12b"><label for="q12b">Akreditovaná osoba alebo policajný inštruktor</label></div>
+                    <div class="option"><input type="radio" name="q12" value="c" id="q12c"><label for="q12c">Poľovnícke združenie</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 13 -->
+            <div class="question">
+                <span class="q-num">13</span>
+                <div class="q-text">Čo je „zbraň kategórie C“?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q13" value="a" id="q13a"><label for="q13a">Zbraň na sebaobranu</label></div>
+                    <div class="option"><input type="radio" name="q13" value="b" id="q13b"><label for="q13b">Dlhodobá guľová zbraň s jedným výstrelom</label></div>
+                    <div class="option"><input type="radio" name="q13" value="c" id="q13c"><label for="q13c">Plne automatická zbraň</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 14 -->
+            <div class="question">
+                <span class="q-num">14</span>
+                <div class="q-text">Kedy je potrebné oznámiť policajnému útvaru stratu zbrane?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q14" value="a" id="q14a"><label for="q14a">Do 7 dní</label></div>
+                    <div class="option"><input type="radio" name="q14" value="b" id="q14b"><label for="q14b">Do 24 hodín</label></div>
+                    <div class="option"><input type="radio" name="q14" value="c" id="q14c"><label for="q14c">Do 30 dní</label></div>
+                </div>
+            </div>
+
+            <!-- Otázka 15 -->
+            <div class="question">
+                <span class="q-num">15</span>
+                <div class="q-text">Je povolené požičiavať zbraň inej osobe s platným zbrojným preukazom?</div>
+                <div class="options">
+                    <div class="option"><input type="radio" name="q15" value="a" id="q15a"><label for="q15a">Áno, bez obmedzenia</label></div>
+                    <div class="option"><input type="radio" name="q15" value="b" id="q15b"><label for="q15b">Nie, zbraň je viazaná na konkrétnu osobu</label></div>
+                    <div class="option"><input type="radio" name="q15" value="c" id="q15c"><label for="q15c">Áno, len na strelnici pod dohľadom</label></div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Odoslať test</button>
+        </form>
+    </div>
+
+    <footer>
+        <p>© 2025 Polícia Slovenskej republiky – Testovací systém odbornej spôsobilosti, vytvorené pplk. Mgr. quiny</p>
+    </footer>
+
+    <script>
+        // === ČASOVAČ ===
+        let seconds = 0;
+        const timerElement = document.getElementById('timer');
+        setInterval(() => {
+            seconds++;
+            const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+            const secs = String(seconds % 60).padStart(2, '0');
+            timerElement.textContent = `Čas: ${mins}:${secs}`;
+        }, 1000);
+
+        // === SPRÁVNE ODPOVEDE ===
+        const correct = {
+            q1: 'b', q2: 'b', q3: 'b', q4: 'b', q5: 'b',
+            q6: 'd', q7: 'b', q8: 'c', q9: 'a', q10: 'b',
+            q11: 'b', q12: 'b', q13: 'b', q14: 'b', q15: 'c'
+        };
+
+        // === FUNKCIA: PRIDAŤ MENO A PRIEZVISKO (stačí odkomentovať volanie) ===
+        function addCandidateName() {
+            const section = document.getElementById('candidateNameSection');
+            if (!section) return;
+            section.style.display = 'block';
+        }
+        // ← Stačí pridať: addCandidateName(); kdekoľvek v tomto <script>
+
+        // === ODOSLANIE NA DISCORD ===
+        document.getElementById('testForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const candidateName = data.candidateName || 'Nezadané';
+
+            let score = 0;
+            for (const [key, value] of Object.entries(data)) {
+                if (key.startsWith('q') && correct[key] === value) score++;
+            }
+
+            const total = Object.keys(correct).length;
+            const percentage = Math.round((score / total) * 100);
+            const resultText = percentage >= 80 ? 'ÚSPEŠNE ZLOŽENÉ' : 'NEÚSPEŠNE';
+
+            const message = {
+                embeds: [{
+                    title: 'Výsledok testu – Zbrojný preukaz',
+                    color: percentage >= 80 ? 0x00ff00 : 0xff0000,
+                    fields: [
+                        { name: 'Uchádzač', value: `**${candidateName}**`, inline: false },
+                        { name: 'Čas', value: timerElement.textContent, inline: true },
+                        { name: 'Skóre', value: `${score}/${total} (${percentage}%)`, inline: true },
+                        { name: 'Výsledok', value: resultText, inline: false },
+                        { name: 'Detail odpovedí', value: Object.entries(data)
+                            .filter(([k]) => k.startsWith('q'))
+                            .map(([q, a]) => `${q.toUpperCase()}: **${a}** ${correct[q] === a ? 'Správne' : 'Nesprávne'}`)
+                            .join('\n'), inline: false }
+                    ],
+                    timestamp: new Date().toISOString(),
+                    footer: { text: 'Policajný zbor SR – Test pre vydanie zbrojnej licencie' }
+                }]
+            };
+
+            const webhookUrl = 'https://discord.com/api/webhooks/1432395721142702163/IaZ7EAXGOXs-ZFlIsVv2jBrlcnlDvv1SGGB_f8r9lMigfp2dRnUSHe7d0fyew8sd9uKX';
+
+            try {
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(message)
+                });
+                alert(`Test odoslaný!\nPríslušník vykonávajúci, vám povie výsledky.`);
+            } catch (err) {
+                alert('Chyba pri odosielaní. Skontroluj webhook URL.');
+                console.error(err);
+            }
+        });
+        addCandidateName();
+    </script>
+</body>
+</html>
